@@ -6,14 +6,19 @@ const navMenu = document.getElementById('nav-menu');
 const navLinks = document.querySelectorAll('.nav-link');
 const backToTop = document.getElementById('backToTop');
 const sections = document.querySelectorAll('section[id]');
+let scrollRevealInitialized = false;
 
 // ===== Preloader =====
 // Hide preloader after page loads or after max wait time
 function hidePreloader() {
-    if (preloader) {
+    if (preloader && !preloader.classList.contains('hidden')) {
         preloader.classList.add('hidden');
         document.body.style.overflow = 'auto';
-        initScrollReveal();
+        // Only initialize scroll reveal once
+        if (!scrollRevealInitialized) {
+            initScrollReveal();
+            scrollRevealInitialized = true;
+        }
     }
 }
 
@@ -58,11 +63,14 @@ window.addEventListener('scroll', () => {
 // ===== Mobile Navigation Toggle =====
 if (navToggle && navMenu) {
     navToggle.addEventListener('click', () => {
-        navToggle.classList.toggle('active');
+        const isActive = navToggle.classList.toggle('active');
         navMenu.classList.toggle('active');
         
+        // Update aria-expanded attribute for accessibility
+        navToggle.setAttribute('aria-expanded', isActive.toString());
+        
         // Prevent body scroll when menu is open
-        if (navMenu.classList.contains('active')) {
+        if (isActive) {
             document.body.style.overflow = 'hidden';
         } else {
             document.body.style.overflow = 'auto';
@@ -333,30 +341,35 @@ if (hero) {
 // ===== Initialize on DOM Load =====
 document.addEventListener('DOMContentLoaded', () => {
     // Set current year in footer
-    const yearElement = document.querySelector('.footer-bottom p:last-child');
+    const yearElement = document.getElementById('current-year');
     if (yearElement) {
-        const currentYear = new Date().getFullYear();
-        yearElement.innerHTML = yearElement.innerHTML.replace('2024', currentYear);
+        yearElement.textContent = new Date().getFullYear();
     }
     
-    // Add hover effect to cards
-    const cards = document.querySelectorAll('.teaching-card, .service-card, .timing-card, .event-card');
-    cards.forEach(card => {
-        card.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-10px)';
+    // Add hover effect to cards (only on non-touch devices)
+    if (!('ontouchstart' in window)) {
+        const cards = document.querySelectorAll('.teaching-card, .service-card, .timing-card, .event-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
         });
-        card.addEventListener('mouseleave', function() {
-            this.style.transform = 'translateY(0)';
-        });
-    });
+    }
     
     // Initialize tooltips for social links
     const socialLinks = document.querySelectorAll('.social-links a');
     socialLinks.forEach(link => {
         const icon = link.querySelector('i');
         if (icon) {
-            const platform = icon.className.split('-').pop();
-            link.setAttribute('title', platform.charAt(0).toUpperCase() + platform.slice(1));
+            const classList = icon.className.split(' ');
+            const brandClass = classList.find(c => c.startsWith('fa-') && c !== 'fa-facebook-f');
+            if (brandClass) {
+                const platform = brandClass.replace('fa-', '');
+                link.setAttribute('title', platform.charAt(0).toUpperCase() + platform.slice(1));
+            }
         }
     });
 });
@@ -371,7 +384,33 @@ if (prefersReducedMotion.matches) {
     document.documentElement.style.setProperty('--transition-slow', '0s');
 }
 
-// ===== Console Easter Egg =====
-console.log('%c॥ णमो अरिहंताणं ॥', 'color: #D4AF37; font-size: 24px; font-weight: bold;');
-console.log('%cWelcome to Digambar Jain Jinalaya', 'color: #B8860B; font-size: 16px;');
-console.log('%cMay you find peace and enlightenment 🙏', 'color: #666; font-size: 14px;');
+// ===== Keyboard Navigation Support =====
+document.addEventListener('keydown', (e) => {
+    // Close mobile menu on Escape key
+    if (e.key === 'Escape' && navMenu && navMenu.classList.contains('active')) {
+        navToggle.classList.remove('active');
+        navMenu.classList.remove('active');
+        navToggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = 'auto';
+        navToggle.focus();
+    }
+});
+
+// ===== Focus Trap for Mobile Menu =====
+if (navMenu) {
+    const focusableElements = navMenu.querySelectorAll('a[href]');
+    const firstFocusable = focusableElements[0];
+    const lastFocusable = focusableElements[focusableElements.length - 1];
+    
+    navMenu.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && navMenu.classList.contains('active')) {
+            if (e.shiftKey && document.activeElement === firstFocusable) {
+                e.preventDefault();
+                lastFocusable.focus();
+            } else if (!e.shiftKey && document.activeElement === lastFocusable) {
+                e.preventDefault();
+                firstFocusable.focus();
+            }
+        }
+    });
+}

@@ -84,6 +84,19 @@ ul {
     list-style: none;
 }
 
+/* Visually Hidden - for screen readers only */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* ===== Preloader ===== */
 .preloader {
     position: fixed;
@@ -239,6 +252,8 @@ ul {
     gap: 5px;
     cursor: pointer;
     padding: 5px;
+    background: none;
+    border: none;
 }
 
 .nav-toggle span {
@@ -247,6 +262,7 @@ ul {
     background: var(--accent-color);
     border-radius: 3px;
     transition: var(--transition-fast);
+    display: block;
 }
 
 .nav-toggle.active span:nth-child(1) {
