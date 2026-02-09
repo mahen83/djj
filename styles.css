@@ -513,7 +513,7 @@ ul {
 }
 
 /* ===== About Section ===== */
-.about {
+section.about {
     background: var(--bg-cream);
 }
 
@@ -943,7 +943,7 @@ ul {
 }
 
 /* ===== Contact Section ===== */
-.contact {
+section.contact {
     background: var(--bg-light);
 }
 
